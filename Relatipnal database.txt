@@ -1,0 +1,150 @@
+-- Create Tables
+CREATE TABLE Supplier(
+    Sid INT PRIMARY KEY,
+    Sname VARCHAR(50),
+    Address VARCHAR(100)
+);
+
+CREATE TABLE Parts(
+    Pid INT PRIMARY KEY,
+    Pname VARCHAR(50),
+    Color VARCHAR(20)
+);
+
+CREATE TABLE Catalog(
+    Sid INT,
+    Pid INT,
+    Cost DECIMAL(10,2),
+    FOREIGN KEY (Sid) REFERENCES Supplier(Sid),
+    FOREIGN KEY (Pid) REFERENCES Parts(Pid)
+);
+
+-- Insert Data
+INSERT INTO Supplier VALUES
+(1,'ABC Traders','Pune'),
+(2,'Global Supply','Mumbai'),
+(3,'Shree Distributors','Delhi');
+
+INSERT INTO Parts VALUES
+(101,'Screw','green'),
+(102,'Bolt','red'),
+(103,'Nut','blue'),
+(104,'Washer','red');
+
+INSERT INTO Catalog VALUES
+(1,101,20),
+(1,102,30),
+(2,102,40),
+(3,103,15),
+(2,104,28);
+
+-- Q1: Find name of all parts whose color is green.
+SELECT Pname FROM Parts WHERE Color = 'green';
+
+-- Q2: Find names of suppliers who supply some red parts.
+SELECT DISTINCT S.Sname
+FROM Supplier S
+JOIN Catalog C ON S.Sid = C.Sid
+JOIN Parts P ON C.Pid = P.Pid
+WHERE P.Color = 'red';
+
+-- Q3: Find names of all parts whose cost is more than Rs.25.
+SELECT DISTINCT P.Pname
+FROM Parts P
+JOIN Catalog C ON P.Pid = C.Pid
+WHERE C.Cost > 25;
+
+✅ 2) Person – Company – Manages Database
+
+-- Create Tables
+CREATE TABLE Person(
+    pname VARCHAR(50),
+    street VARCHAR(50),
+    city VARCHAR(50)
+);
+
+CREATE TABLE Company(
+    cname VARCHAR(50),
+    city VARCHAR(50)
+);
+
+CREATE TABLE Manages(
+    pname VARCHAR(50),
+    mname VARCHAR(50),
+    salary DECIMAL(10,2)
+);
+
+-- Insert Data
+INSERT INTO Person VALUES
+('Ravi','MG Road','Pune'),
+('Sana','FC Road','Mumbai'),
+('Amit','Kothrud','Pune');
+
+INSERT INTO Company VALUES
+('Idea','Pune'),
+('Jio','Mumbai');
+
+INSERT INTO Manages VALUES
+('Ravi','Idea',3500),
+('Sana','Idea',2800),
+('Amit','Jio',4500);
+
+-- Query:
+-- Find the street and city of employees who work for “Idea”, live in Pune and earn more than 3000.
+SELECT P.street, P.city
+FROM Person P
+JOIN Manages M ON P.pname = M.pname
+JOIN Company C ON M.mname = C.cname
+WHERE C.cname = 'Idea' AND P.city = 'Pune' AND M.salary > 3000;
+
+✅ 3) Student – Subject – Marks Database
+
+-- Create Tables
+CREATE TABLE Student(
+    Rollno INT PRIMARY KEY,
+    Name VARCHAR(50),
+    Address VARCHAR(100)
+);
+
+CREATE TABLE Subject(
+    sub_code VARCHAR(10) PRIMARY KEY,
+    sub_name VARCHAR(50)
+);
+
+CREATE TABLE Marks(
+    Rollno INT,
+    sub_code VARCHAR(10),
+    marks INT,
+    FOREIGN KEY (sub_code) REFERENCES Subject(sub_code)
+);
+
+-- Insert Data
+INSERT INTO Student VALUES
+(1,'Pranjal','Pune'),
+(2,'Siddhi','Mumbai'),
+(3,'Adwait','Nashik');
+
+INSERT INTO Subject VALUES
+('S1','DBMS'),
+('S2','CN'),
+('S3','JAVA');
+
+INSERT INTO Marks VALUES
+(1,'S1',45),
+(1,'S2',55),
+(2,'S1',35),
+(2,'S3',60),
+(3,'S1',25),
+(3,'S2',50);
+
+-- Q1: Average marks of each student with name
+SELECT S.Name, AVG(M.marks) AS Average_Marks
+FROM Student S
+JOIN Marks M ON S.Rollno = M.Rollno
+GROUP BY S.Name;
+
+-- Q2: How many students failed in DBMS (Passing = 40)
+SELECT COUNT(*) AS Failed_Students
+FROM Marks M
+JOIN Subject S ON M.sub_code = S.sub_code
+WHERE S.sub_name = 'DBMS' AND M.marks < 40;

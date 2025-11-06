@@ -1,0 +1,85 @@
+//Problem statement 8 
+
+Write a PL/SQL block of code using parameterized Cursor that will merge the data available in the newly created table N_RollCall with the data available in the table O_RollCall. If the data in the first table already exist in the second table then that data should be skipped. 
+//
+
+
+CREATE DATABASE stud;
+USE stud;
+
+-- Tables must exist before creating the procedure
+CREATE TABLE N_rollcall(
+   id INT PRIMARY KEY,
+   student_name VARCHAR(100),
+   course VARCHAR(100)
+);
+
+CREATE TABLE O_rollcall(
+   id INT PRIMARY KEY,
+   student_name VARCHAR(100),
+   course VARCHAR(100)
+);
+
+DELIMITER $$
+
+CREATE PROCEDURE merge_rollcall(IN roll_id INT)
+BEGIN
+    DECLARE v_id INT;
+    DECLARE v_name VARCHAR(100);
+    DECLARE v_course VARCHAR(100);
+    DECLARE v_done INT DEFAULT 0;
+
+    DECLARE cur_roll CURSOR FOR 
+        SELECT id, student_name, course 
+        FROM N_rollcall 
+        WHERE id >= roll_id;
+
+    DECLARE CONTINUE HANDLER FOR NOT FOUND 
+        SET v_done = 1;
+
+    OPEN cur_roll;
+
+    read_loop: LOOP
+        FETCH cur_roll INTO v_id, v_name, v_course;
+
+        IF v_done = 1 THEN 
+            LEAVE read_loop;
+        END IF;
+
+        IF NOT EXISTS (SELECT 1 FROM O_rollcall WHERE id = v_id) THEN
+            INSERT INTO O_rollcall(id, student_name, course)
+            VALUES(v_id, v_name, v_course);
+        END IF;
+
+    END LOOP;
+
+    CLOSE cur_roll;
+END $$
+
+DELIMITER ;
+
+-- Data Insert
+INSERT INTO N_rollcall VALUES
+(1,'Pranjal','DBMS'),
+(2,'Siddhi','CMS'),
+(3,'Adwait','SPOS'),
+(4,'Mohit','DBMS'),
+(5,'Addit','SPOS'),
+(6,'Adesh','M2'),
+(7,'Krutikee','DBMS'),
+(8,'AZ','PL'),
+(9,'Anisha','PPS'),
+(10,'Priyanka','JAVA');
+
+CALL merge_rollcall(1);
+SELECT * FROM O_rollcall;
+
+CALL merge_rollcall(5);
+SELECT * FROM O_rollcall;
+
+INSERT INTO N_rollcall VALUES
+(12,'ABC','OEILD'),
+(14,'XYZ','M3');
+
+CALL merge_rollcall(13);
+SELECT * FROM O_rollcall;

@@ -1,0 +1,47 @@
+use college;
+
+// Teachers Collection
+db.Teachers.insertMany([
+ {Tname:"Praveen", dno:1, dname:"COMP", experience:5, salary:12000, date_of_joining:"2018-06-22"},
+ {Tname:"Sneha", dno:2, dname:"IT", experience:3, salary:9500, date_of_joining:"2020-01-12"},
+ {Tname:"Kiran", dno:3, dname:"E&TC", experience:7, salary:15000, date_of_joining:"2016-09-18"},
+ {Tname:"Rita", dno:1, dname:"COMP", experience:6, salary:11000, date_of_joining:"2017-04-05"}
+]);
+
+// Students Collection
+db.Students.insertMany([
+ {Sname:"Akshata", roll_no:1, class:"SE"},
+ {Sname:"XYZ", roll_no:2, class:"TE"},
+ {Sname:"Ravi", roll_no:3, class:"FE"}
+]);
+
+db.Teachers.find();
+
+db.Teachers.find({ dname: "COMP" });
+
+db.Teachers.find({ dname: { $in: ["COMP", "IT", "E&TC"] } });
+
+db.Teachers.find({ 
+   dname: { $in: ["COMP", "IT", "E&TC"] },
+   salary: { $gte: 10000 }
+});
+
+db.Students.find({ $or: [ { roll_no: 2 }, { Sname: "XYZ" } ] });
+
+db.Teachers.updateOne(
+  { Tname: "Praveen" },
+  { $set: { experience: 10 } },
+  { upsert: true }
+);
+
+db.Teachers.updateMany(
+  { dname: "IT" },
+  { $set: { dname: "COMP" } }
+);
+
+db.Teachers.find(
+  {},
+  { Tname: 1, experience: 1, _id: 0 }
+);
+
+db.Department.save({ dno:4, dname:"Civil", HOD:"Mr. Sharma" });

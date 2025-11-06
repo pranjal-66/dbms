@@ -1,0 +1,60 @@
+//
+Problem statement 9 
+Write a database trigger on Library table. The System should keep track of the records that are being updated or deleted. The old value of updated or deleted records should be added in Library_Audit table.
+//
+-- Creating main table
+CREATE TABLE borrow(
+ rollno INT, 
+ name VARCHAR(20),
+ dateofissue DATE,
+ nameofbook VARCHAR(30)
+);
+
+-- Sample data
+INSERT INTO borrow(rollno, name, dateofissue, nameofbook)
+VALUES
+ (24,'abc','2024-03-24','dbms'),
+ (22,'pqr','2025-04-20','maths'),
+ (56,'mno','2025-03-12','TOC');
+
+-- Creating audit table to store old values
+CREATE TABLE audit(
+ rollno INT, 
+ name VARCHAR(20),
+ dateofissue DATE,
+ nameofbook VARCHAR(30)
+);
+
+-- Trigger to store OLD values before DELETE
+DELIMITER $$
+CREATE TRIGGER trigger_delete
+AFTER DELETE ON borrow
+FOR EACH ROW
+BEGIN
+    INSERT INTO audit (rollno, name, dateofissue, nameofbook)
+    VALUES (OLD.rollno, OLD.name, OLD.dateofissue, OLD.nameofbook);
+END $$
+DELIMITER ;
+
+-- Trigger to store OLD values before UPDATE
+DELIMITER $$
+CREATE TRIGGER trigger_update
+AFTER UPDATE ON borrow
+FOR EACH ROW
+BEGIN
+    INSERT INTO audit (rollno, name, dateofissue, nameofbook)
+    VALUES (OLD.rollno, OLD.name, OLD.dateofissue, OLD.nameofbook);
+END $$
+DELIMITER ;
+
+-- TESTING UPDATE
+UPDATE borrow 
+SET name = 'rst', nameofbook = 'M2' 
+WHERE rollno = 24;
+
+-- TESTING DELETE
+DELETE FROM borrow WHERE rollno = 22;
+
+-- Check Results
+SELECT * FROM borrow;   -- New data
+SELECT * FROM audit;    -- Old updated/deleted data stored here

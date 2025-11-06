@@ -1,0 +1,30 @@
+Area of Circle:::::
+-- Step 1: Create the table
+CREATE TABLE areas (
+    radius INT,
+    area DOUBLE
+);
+
+-- Step 2: Create a MySQL stored procedure
+DELIMITER $$
+
+CREATE PROCEDURE calculate_circle_areas()
+BEGIN
+    DECLARE r INT DEFAULT 1;      -- Starting radius
+    DECLARE a DOUBLE;             -- Variable to store calculated area
+
+    WHILE r <= 10 DO
+        SET a = PI() * POW(r, 2);  -- Formula for area = π * r²
+        INSERT INTO areas (radius, area) VALUES (r, a);  -- Insert into table
+        SET r = r + 1;             -- Increment radius
+    END WHILE;
+END $$
+
+DELIMITER ;
+
+-- Step 3: Execute the stored procedure
+CALL calculate_circle_areas();
+
+-- Step 4: Display the results
+SELECT * FROM areas;
+

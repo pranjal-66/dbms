@@ -1,0 +1,92 @@
+/*Problem statements 17
+Student Management System
+A college maintains a database to store details of its current students and alumni.
+The database should keep track of each student’s ID, name, age, marks, and city.
+The alumni table stores ID, name, and city of former students.
+You are required to:
+Create two tables:
+students(student_id, name, age, marks, city)
+alumni(alumni_id, name, city)
+Insert sample data into both tables using the INSERT command.
+Retrieve specific information using SELECT statements demonstrating:
+a.	Arithmetic, comparison, and logical operators
+b.	SQL functions (like AVG(), MAX(), UPPER(), LENGTH() etc.
+c.	Sorting and filtering of results (ORDER BY, WHERE, GROUP BY)
+Modify existing data using the UPDATE command
+(e.g., increase marks for students from a specific city).
+Delete records based on a condition using the DELETE command
+(e.g., remove students with marks below a certain value).
+Demonstrate use of SET OPERATORS (UNION, INTERSECT, EXCEPT)
+to compare data between students and alumni.
+Use a subquery with an operator like IN to find students who are also alumni.
+*/
+
+CREATE TABLE students (
+    student_id INT PRIMARY KEY,
+    name VARCHAR(50),
+    age INT,
+    marks INT,
+    city VARCHAR(50)
+);
+
+CREATE TABLE alumni (
+    alumni_id INT PRIMARY KEY,
+    name VARCHAR(50),
+    city VARCHAR(50)
+);
+
+INSERT INTO students VALUES
+(101, 'Akshata', 20, 92, 'Pune'),
+(102, 'Karan', 21, 75, 'Mumbai'),
+(103, 'Riya', 19, 88, 'Pune'),
+(104, 'Sam', 22, 65, 'Delhi'),
+(105, 'Neha', 20, 55, 'Mumbai');
+
+INSERT INTO alumni VALUES
+(201, 'Karan', 'Mumbai'),
+(202, 'Meera', 'Pune'),
+(203, 'Sam', 'Delhi');
+
+-- Arithmetic (Add 5 bonus marks temporarily)
+SELECT name, marks, marks + 5 AS Updated_Marks
+FROM students;
+
+-- Comparison + Logical
+SELECT * FROM students
+WHERE marks > 70 AND city = 'Pune';
+
+SELECT AVG(marks) AS Average_Marks FROM students;
+SELECT MAX(marks) AS Highest_Marks FROM students;
+SELECT UPPER(name) AS Uppercase_Name FROM students;
+SELECT name, LENGTH(name) AS Name_Length FROM students;
+
+-- Sort in descending order
+SELECT * FROM students ORDER BY marks DESC;
+
+-- Count students city-wise
+SELECT city, COUNT(*) AS Total_Students
+FROM students
+GROUP BY city;
+
+UPDATE students
+SET marks = marks + 5
+WHERE city = 'Pune';
+
+DELETE FROM students
+WHERE marks < 60;
+
+SELECT name FROM students
+UNION
+SELECT name FROM alumni;
+
+SELECT s.name
+FROM students s
+INNER JOIN alumni a
+ON s.name = a.name;
+
+SELECT name FROM students
+WHERE name NOT IN (SELECT name FROM alumni);
+
+SELECT * FROM students
+WHERE name IN (SELECT name FROM alumni);
+
